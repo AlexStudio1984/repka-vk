@@ -6,6 +6,9 @@
 <link rel="stylesheet" href="style.css">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <script src="https://unpkg.com"></script>
+<script>
+  if (window.vkBridge) { vkBridge.send('VKWebAppInit'); }
+</script>
 </head>
 <body>
 <h1>🪡 РЕПКА: КУКОЛЬНЫЕ ШАШКИ</h1>
@@ -56,5 +59,8 @@
 <script src="sound.js"></script>
 <script src="g1.js"></script>
 <script src="g2.js"></script>
-<script src="g3.js"></script></body>
+<script src="g3.js"></script>
+</body>
 </html>
+<!-- -->
+
