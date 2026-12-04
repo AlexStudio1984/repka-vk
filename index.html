@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Репка: Кукольные Шашки</title>
+<link rel="stylesheet" href="style.css">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<script src="https://unpkg.com"></script>
+</head>
+<body>
+<h1>🪡 РЕПКА: КУКОЛЬНЫЕ ШАШКИ</h1>
+
+<div class="top-bar">
+  <button id="modeStoryBtn" class="active-mode" onclick="setGameMode('story')">Путь по сказке</button>
+  <button id="modeFreeBtn" onclick="setGameMode('free')">Свободный выбор</button>
+  <button onclick="openLoreModal()">📖 Книга персонажей</button>
+  <button id="musicBtn" onclick="toggleMusic()">Музыка: ВКЛ</button>
+  <button id="soundBtn" onclick="toggleSound()">Звуки: ВКЛ</button>
+</div>
+
+<div class="top-bar" id="freeSelectBar" style="display:none;"></div>
+
+<div class="game-layout">
+  <div class="boss-panel">
+    <img id="bossImg" class="boss-portrait" src="" alt="Персонаж">
+    <div class="boss-name" id="bossName">Мышка-Швея</div>
+    <div class="boss-title" id="bossTitle">Хранительница обрезков</div>
+    <div class="speech-bubble" id="bossSpeech">«Нажми на шашку!»</div>
+    <div class="turn-indicator" id="turnBox">Ваш ход (Белые)</div>
+    <div style="font-size:12px; color:#a8957e; text-align:center;" id="progressInfo">Этап: 1 из 7</div>
+    <button onclick="startMatch(currentCharIdx)">🔄 Начать заново</button>
+  </div>
+  <div class="board-frame"><div id="board" class="board"></div></div>
+</div>
+
+<div class="modal-overlay" id="loreModal" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
+      <h2 style="margin:0; color:#e2b878;">📖 Кукольный бестиарий</h2>
+      <button onclick="document.getElementById('loreModal').style.display='none'">✖</button>
+    </div>
+    <div id="loreList"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="endModal">
+  <div class="modal-box" style="text-align:center; max-width:420px;">
+    <h2 id="endTitle" style="color:#e2b878;">Победа!</h2>
+    <p id="endQuote" style="font-style:italic;"></p>
+    <div style="display:flex; gap:10px; justify-content:center;" id="endActions"></div>
+  </div>
+</div>
+
+<script>const BOARDS = Array.of("ready_boards/board_1.webp", "ready_boards/board_2.webp", "ready_boards/board_3.webp", "ready_boards/board_4.webp", "ready_boards/board_5.webp");</script>
+<script src="characters.js"></script>
+<script src="sound.js"></script>
+<script src="g1.js"></script>
+<script src="g2.js"></script>
+<script src="g3.js"></script></body>
+</html>
