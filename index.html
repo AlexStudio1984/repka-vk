@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -5,9 +6,15 @@
 <title>Репка: Кукольные Шашки</title>
 <link rel="stylesheet" href="style.css">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<script src="https://unpkg.com"></script>
+<script src="https://jsdelivr.net"></script>
 <script>
-  if (window.vkBridge) { vkBridge.send('VKWebAppInit'); }
+  function startVKBridge() {
+    if (window.vkBridge) {
+      vkBridge.send("VKWebAppInit").catch(function(){});
+    }
+  }
+  startVKBridge();
+  window.addEventListener("load", startVKBridge);
 </script>
 </head>
 <body>
@@ -63,4 +70,3 @@
 </body>
 </html>
 <!-- -->
-
