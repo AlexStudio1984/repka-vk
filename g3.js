@@ -1,3 +1,6 @@
+if (window.vkBridge) {
+  vkBridge.send("VKWebAppInit").catch(() => {});
+}
 let moveHistory = Array.of(), hintMove = null, ysdk = null;
 
 // Усиливаем интеллект всех 7 персонажей (глубина просчета от 2 до 6 полуходов)
