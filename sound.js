@@ -136,3 +136,102 @@ const SoundFX = {
   defeat: () => Array.of(330, 311, 293, 220).forEach((f, i) => playRawTone(f, f * 0.9, 0.4, "sawtooth", 0.22 * volSfx, i * 0.2))
 };
 //
+
+
+
+// === ANDROID MENU & AUDIO ADDON ===
+// === VK BRIDGE SDK & РЕКЛАМА ВКОНТАКТЕ ===
+if (window.vkBridge) {
+  vkBridge.send("VKWebAppInit").then(function() {
+    vkBridge.send("VKWebAppCheckNativeAds", { ad_format: "reward" }).catch(function(){});
+    vkBridge.send("VKWebAppCheckNativeAds", { ad_format: "interstitial" }).catch(function(){});
+  }).catch(function(){});
+}
+
+function showRewardedAd(onReward) {
+  if (window.vkBridge) {
+    vkBridge.send("VKWebAppShowNativeAds", { ad_format: "reward" })
+      .then(function(data) {
+        if (data && data.result) {
+          if (typeof onReward === "function") onReward();
+        }
+      })
+      .catch(function() {
+        // Если реклама временно недоступна в регионе/песочнице — выдаем бонус игроку
+        if (typeof onReward === "function") onReward();
+      });
+  } else {
+    if (typeof onReward === "function") onReward();
+  }
+}
+
+function showInterstitialAd(onClose) {
+  if (window.vkBridge) {
+    vkBridge.send("VKWebAppShowNativeAds", { ad_format: "interstitial" })
+      .then(function() { if (typeof onClose === "function") onClose(); })
+      .catch(function() { if (typeof onClose === "function") onClose(); });
+  } else {
+    if (typeof onClose === "function") onClose();
+  }
+}
+  onClose();
+}
+
+window.addEventListener("DOMContentLoaded", function() {
+  var oldMixer = document.getElementById("mixerBar");
+  if (oldMixer) oldMixer.style.display = "none";
+
+  var hdr = document.createElement("div");
+  hdr.id = "mobileHeader";
+  hdr.innerHTML = '<span class="app-title">🪡 РЕПКА: ШАШКИ</span><button id="openMenuBtn">⚙️ Меню</button>';
+  document.body.insertBefore(hdr, document.body.firstChild);
+
+  var modal = document.createElement("div");
+  modal.id = "settingsModal";
+  modal.className = "modal-overlay";
+  modal.innerHTML = '<div class="modal-box" style="max-width:350px;display:flex;flex-direction:column;gap:10px;">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;"><h2 style="margin:0;font-size:18px;color:#e2b878;">⚙️ Меню</h2><button id="closeMenuBtn">✖</button></div>' +
+    '<button id="mStory" style="padding:10px;font-size:14px;">📖 Путь по сказке</button>' +
+    '<button id="mFree" style="padding:10px;font-size:14px;">🎭 Свободный выбор</button>' +
+    '<button id="mLore" style="padding:10px;font-size:14px;">📚 Книга персонажей</button>' +
+    '<button id="mSide" style="padding:10px;font-size:14px;">Сторона: Белые ⚪</button>' +
+    '<div style="display:flex;gap:8px;"><button id="mBoard" style="flex:1;padding:10px;font-size:13px;">🎨 Доска</button><button id="mSet" style="flex:1;padding:10px;font-size:13px;">🔘 Фишки</button></div>' +
+    '<div style="display:flex;gap:8px;"><button id="mMusic" style="flex:1;padding:10px;font-size:14px;">Музыка: ВКЛ</button><button id="mSound" style="flex:1;padding:10px;font-size:14px;">Звуки: ВКЛ</button></div>' +
+  '</div>';
+  document.body.appendChild(modal);
+
+  document.getElementById("openMenuBtn").onclick = function() {
+    var s = document.getElementById("sideToggleBtn");
+    var b = document.getElementById("boardSwitchBtn");
+    var p = document.getElementById("setSwitchBtn");
+    if (s) document.getElementById("mSide").textContent = s.textContent;
+    if (b) document.getElementById("mBoard").textContent = b.textContent;
+    if (p) document.getElementById("mSet").textContent = p.textContent;
+    modal.style.display = "flex";
+  };
+  document.getElementById("closeMenuBtn").onclick = function() { modal.style.display = "none"; };
+  modal.onclick = function(e) { if (e.target === modal) modal.style.display = "none"; };
+
+  document.getElementById("mStory").onclick = function() { setGameMode("story"); modal.style.display = "none"; };
+  document.getElementById("mFree").onclick = function() { setGameMode("free"); modal.style.display = "none"; };
+  document.getElementById("mLore").onclick = function() { modal.style.display = "none"; openLoreModal(); };
+  document.getElementById("mSide").onclick = function() { togglePlayerSide(); var s = document.getElementById("sideToggleBtn"); if (s) this.textContent = s.textContent; };
+  document.getElementById("mBoard").onclick = function() { cycleBoardSkin(); var b = document.getElementById("boardSwitchBtn"); if (b) this.textContent = b.textContent; };
+  document.getElementById("mSet").onclick = function() { cyclePieceSkin(); var p = document.getElementById("setSwitchBtn"); if (p) this.textContent = p.textContent; };
+  document.getElementById("mMusic").onclick = function() { toggleMusic(); this.textContent = musicEnabled ? "Музыка: ВКЛ" : "Музыка: ВЫКЛ"; };
+  document.getElementById("mSound").onclick = function() { toggleSound(); this.textContent = soundEnabled ? "Звуки: ВКЛ" : "Звуки: ВЫКЛ"; };
+});
+
+document.addEventListener("touchstart", function() {
+  if (typeof unlockAudio === "function") unlockAudio();
+  if (typeof startBGM === "function" && typeof musicEnabled !== "undefined" && musicEnabled) startBGM();
+}, { passive: true });
+
+document.addEventListener("visibilitychange", function() {
+  if (document.hidden) {
+    if (typeof currentVoiceAudio !== "undefined" && currentVoiceAudio && !currentVoiceAudio.paused) { currentVoiceAudio.pause(); isSpeaking = false; }
+    if (typeof audioCtx !== "undefined" && audioCtx && audioCtx.state === "running") audioCtx.suspend();
+  } else {
+    if (typeof musicEnabled !== "undefined" && musicEnabled && typeof audioCtx !== "undefined" && audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
+});

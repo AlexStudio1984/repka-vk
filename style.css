@@ -11,7 +11,7 @@ h1 { margin: 0 0 10px; font-size: 24px; color: #e2b878; }
   justify-content: center; margin-bottom: 10px;
 }
 button {
-  background: #332920; color: #f2e4cf; padding: 7px 14px;
+  background: #332920; color: #f2e4cf; padding: 8px 14px;
   border: 1px dashed #7a6248; border-radius: 6px;
   cursor: pointer; font-family: inherit; font-size: 13px;
 }
@@ -67,12 +67,12 @@ button.active-mode { background: #5e4429; border: 1px solid #e2b878; }
 .piece.selected { z-index: 5; transform: scale(1.08); }
 .modal-overlay {
   display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85);
-  align-items: center; justify-content: center; z-index: 50; padding: 20px;
+  align-items: center; justify-content: center; z-index: 50; padding: 16px;
 }
 .modal-box {
   background: #1f1813; border: 2px solid #8c6d46; border-radius: 12px;
-  max-width: 700px; width: 100%; max-height: 85vh;
-  overflow-y: auto; padding: 20px;
+  max-width: 700px; width: 100%; max-height: 88vh;
+  overflow-y: auto; padding: 18px;
 }
 .char-card {
   border: 1px dashed #594532; background: #261e18; border-radius: 8px;
@@ -83,29 +83,68 @@ button.active-mode { background: #5e4429; border: 1px solid #e2b878; }
   object-fit: cover; border: 1px solid #8c6d46;
 }
 .char-card.locked { opacity: 0.45; }
-/* */
+
+#mobileHeader, #mobileBottomBar { display: none; }
 
 @media (max-width: 860px) {
-  .board-frame { padding: 6px; width: 96vw; height: 96vw; max-width: 520px; max-height: 520px; }
+  body {
+    height: 100dvh; min-height: 100dvh; padding: 8px;
+    justify-content: space-between; overflow: hidden;
+  }
+  h1, .top-bar:not(#freeSelectBar), #desktopRestartBtn { display: none !important; }
+  #mobileHeader {
+    display: flex; width: 100%; max-width: 440px;
+    justify-content: space-between; align-items: center;
+    padding: 2px; gap: 8px; flex-shrink: 0;
+  }
+  #mobileHeader .app-title {
+    font-size: 16px; font-weight: bold; color: #e2b878;
+  }
+  #mobileHeader button {
+    padding: 8px 16px; font-size: 14px; font-weight: bold;
+    background: #3d3024; border: 1px solid #d4a359;
+  }
+  #freeSelectBar {
+    width: 100%; max-width: 440px; margin: 2px 0;
+    gap: 4px; justify-content: center; flex-shrink: 0;
+  }
+  #freeSelectBar button { padding: 5px 8px; font-size: 11px; }
+  .game-layout {
+    flex: 1; width: 100%; flex-direction: column;
+    justify-content: center; align-items: center; gap: 8px;
+    min-height: 0;
+  }
+  .boss-panel {
+    width: 94vw; max-width: 440px; padding: 8px 10px;
+    display: grid; grid-template-columns: 56px 1fr;
+    gap: 4px 10px; align-items: center; flex-shrink: 0;
+  }
+  .boss-portrait {
+    width: 56px; height: 56px; grid-row: 1 / 3; border-radius: 8px;
+  }
+  .boss-name { font-size: 15px; text-align: left; }
+  .boss-title, #progressInfo { display: none; }
+  .speech-bubble {
+    height: auto; min-height: 30px; max-height: 42px;
+    font-size: 12px; padding: 4px 8px;
+  }
+  .turn-indicator {
+    grid-column: 1 / 3; height: 30px; font-size: 13px;
+  }
+  .board-frame {
+    padding: 6px; width: min(92vw, 53dvh); height: min(92vw, 53dvh);
+    max-width: 430px; max-height: 430px; margin: 0 auto; flex-shrink: 0;
+  }
   .board { width: 100%; height: 100%; }
   .cell { width: 12.5%; height: 12.5%; }
   .piece { width: 10.8%; height: 10.8%; margin: 0.85%; }
-  .boss-panel { width: 96vw; max-width: 520px; flex-direction: row; flex-wrap: wrap; align-items: center; }
-  .boss-portrait { width: 80px; height: 80px; }
+  #mobileBottomBar {
+    display: flex; width: 94vw; max-width: 440px;
+    gap: 6px; justify-content: space-between; flex-shrink: 0;
+    padding-bottom: 2px;
+  }
+  #mobileBottomBar button {
+    flex: 1; padding: 9px 4px; font-size: 12px; font-weight: bold;
+    background: #332920; border: 1px solid #8c6d46; white-space: nowrap;
+  }
 }
-/* Компактная адаптация для окна ВКонтакте (чтобы доска влезала целиком по высоте) */
-@media (min-width: 861px) {
-  body { padding: 8px; }
-  h1 { font-size: 18px; margin-bottom: 6px; }
-  .top-bar { margin-bottom: 6px; }
-  .game-layout { gap: 14px; align-items: stretch; }
-  .boss-panel { width: 230px; padding: 10px; gap: 8px; }
-  .boss-portrait { width: 150px; height: 150px; margin: 0 auto; }
-  .boss-name { font-size: 16px; }
-  .speech-bubble { height: 64px; font-size: 12px; }
-  .board-frame { padding: 10px; }
-  .board { width: 520px; height: 520px; }
-  .cell { width: 12.5% !important; height: 12.5% !important; }
-  .piece { width: 10.8% !important; height: 10.8% !important; margin: 0.85% !important; }
-}
-/* */

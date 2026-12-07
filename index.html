@@ -5,16 +5,6 @@
 <title>Репка: Кукольные Шашки</title>
 <link rel="stylesheet" href="style.css">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<script src="vk-bridge.js"></script>
-<script>
-  function startVKBridge() {
-    if (window.vkBridge) {
-      vkBridge.send("VKWebAppInit").catch(function(){});
-    }
-  }
-  startVKBridge();
-  window.addEventListener("load", startVKBridge);
-</script>
 </head>
 <body>
 <h1>🪡 РЕПКА: КУКОЛЬНЫЕ ШАШКИ</h1>
@@ -37,9 +27,15 @@
     <div class="speech-bubble" id="bossSpeech">«Нажми на шашку!»</div>
     <div class="turn-indicator" id="turnBox">Ваш ход (Белые)</div>
     <div style="font-size:12px; color:#a8957e; text-align:center;" id="progressInfo">Этап: 1 из 7</div>
-    <button onclick="startMatch(currentCharIdx)">🔄 Начать заново</button>
+    <button id="desktopRestartBtn" onclick="startMatch(currentCharIdx)">🔄 Начать заново</button>
   </div>
   <div class="board-frame"><div id="board" class="board"></div></div>
+</div>
+
+<div id="mobileBottomBar">
+  <button onclick="startMatch(currentCharIdx)">🔄 Заново</button>
+  <button onclick="requestUndoMove()">↩️ Отмена (📺)</button>
+  <button onclick="requestHintMove()">💡 Подсказка (📺)</button>
 </div>
 
 <div class="modal-overlay" id="loreModal" onclick="if(event.target===this)this.style.display='none'">
@@ -61,11 +57,12 @@
 </div>
 
 <script>const BOARDS = Array.of("ready_boards/board_1.webp", "ready_boards/board_2.webp", "ready_boards/board_3.webp", "ready_boards/board_4.webp", "ready_boards/board_5.webp");</script>
+<script src="https://unpkg.com"></script>
 <script src="characters.js"></script>
 <script src="sound.js"></script>
 <script src="g1.js"></script>
 <script src="g2.js"></script>
 <script src="g3.js"></script>
+<script src="extras.js"></script>
 </body>
 </html>
-<!-- -->
