@@ -140,40 +140,19 @@ const SoundFX = {
 
 
 // === ANDROID MENU & AUDIO ADDON ===
-// === VK BRIDGE SDK & РЕКЛАМА ВКОНТАКТЕ ===
-if (window.vkBridge) {
-  vkBridge.send("VKWebAppInit").then(function() {
-    vkBridge.send("VKWebAppCheckNativeAds", { ad_format: "reward" }).catch(function(){});
-    vkBridge.send("VKWebAppCheckNativeAds", { ad_format: "interstitial" }).catch(function(){});
-  }).catch(function(){});
-}
-
+window.onAndroidRewardEarned = null;
 function showRewardedAd(onReward) {
-  if (window.vkBridge) {
-    vkBridge.send("VKWebAppShowNativeAds", { ad_format: "reward" })
-      .then(function(data) {
-        if (data && data.result) {
-          if (typeof onReward === "function") onReward();
-        }
-      })
-      .catch(function() {
-        // Если реклама временно недоступна в регионе/песочнице — выдаем бонус игроку
-        if (typeof onReward === "function") onReward();
-      });
+  if (window.AndroidAds && window.AndroidAds.showRewarded) {
+    window.onAndroidRewardEarned = onReward;
+    window.AndroidAds.showRewarded();
   } else {
-    if (typeof onReward === "function") onReward();
+    if (confirm("Реклама Android. Получить бонус?")) onReward();
   }
 }
-
 function showInterstitialAd(onClose) {
-  if (window.vkBridge) {
-    vkBridge.send("VKWebAppShowNativeAds", { ad_format: "interstitial" })
-      .then(function() { if (typeof onClose === "function") onClose(); })
-      .catch(function() { if (typeof onClose === "function") onClose(); });
-  } else {
-    if (typeof onClose === "function") onClose();
+  if (window.AndroidAds && window.AndroidAds.showInterstitial) {
+    window.AndroidAds.showInterstitial();
   }
-}
   onClose();
 }
 
@@ -235,3 +214,36 @@ document.addEventListener("visibilitychange", function() {
     if (typeof musicEnabled !== "undefined" && musicEnabled && typeof audioCtx !== "undefined" && audioCtx && audioCtx.state === "suspended") audioCtx.resume();
   }
 });
+
+
+// === VK BRIDGE SDK OVERRIDE (ПЕРЕОПРЕДЕЛЕНИЕ РЕКЛАМЫ ДЛЯ ВКОНТАКТЕ) ===
+if (window.vkBridge) {
+  vkBridge.send("VKWebAppInit").then(function() {
+    vkBridge.send("VKWebAppCheckNativeAds", { ad_format: "reward" }).catch(function(){});
+    vkBridge.send("VKWebAppCheckNativeAds", { ad_format: "interstitial" }).catch(function(){});
+  }).catch(function(){});
+}
+
+window.showRewardedAd = function(onReward) {
+  if (window.vkBridge) {
+    vkBridge.send("VKWebAppShowNativeAds", { ad_format: "reward" })
+      .then(function(data) {
+        if (data && data.result && typeof onReward === "function") onReward();
+      })
+      .catch(function() {
+        if (typeof onReward === "function") onReward();
+      });
+  } else {
+    if (typeof onReward === "function") onReward();
+  }
+};
+
+window.showInterstitialAd = function(onClose) {
+  if (window.vkBridge) {
+    vkBridge.send("VKWebAppShowNativeAds", { ad_format: "interstitial" })
+      .then(function() { if (typeof onClose === "function") onClose(); })
+      .catch(function() { if (typeof onClose === "function") onClose(); });
+  } else {
+    if (typeof onClose === "function") onClose();
+  }
+};
