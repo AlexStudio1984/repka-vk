@@ -93,3 +93,19 @@ button.active-mode { background: #5e4429; border: 1px solid #e2b878; }
   .boss-panel { width: 96vw; max-width: 520px; flex-direction: row; flex-wrap: wrap; align-items: center; }
   .boss-portrait { width: 80px; height: 80px; }
 }
+/* Компактная адаптация для окна ВКонтакте (чтобы доска влезала целиком по высоте) */
+@media (min-width: 861px) {
+  body { padding: 8px; }
+  h1 { font-size: 18px; margin-bottom: 6px; }
+  .top-bar { margin-bottom: 6px; }
+  .game-layout { gap: 14px; align-items: stretch; }
+  .boss-panel { width: 230px; padding: 10px; gap: 8px; }
+  .boss-portrait { width: 150px; height: 150px; margin: 0 auto; }
+  .boss-name { font-size: 16px; }
+  .speech-bubble { height: 64px; font-size: 12px; }
+  .board-frame { padding: 10px; }
+  .board { width: 520px; height: 520px; }
+  .cell { width: 12.5% !important; height: 12.5% !important; }
+  .piece { width: 10.8% !important; height: 10.8% !important; margin: 0.85% !important; }
+}
+/* */
