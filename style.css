@@ -186,3 +186,23 @@ button.active-mode { background: #5e4429; border: 1px solid #e2b878; }
   height: 10.8% !important;
   margin: 0.85% !important;
 }
+
+
+@media (min-width: 861px) {
+  .game-layout {
+    flex-wrap: nowrap !important;
+    align-items: flex-start !important;
+    width: 100% !important;
+    max-width: 960px !important;
+    gap: 14px !important;
+  }
+  .boss-panel {
+    width: 230px !important;
+    flex-shrink: 0 !important;
+  }
+  .board-frame {
+    width: min(calc(100vw - 290px), 74vh, 560px) !important;
+    height: min(calc(100vw - 290px), 74vh, 560px) !important;
+    flex-shrink: 0 !important;
+  }
+}
