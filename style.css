@@ -166,3 +166,23 @@ button.active-mode { background: #5e4429; border: 1px solid #e2b878; }
     height: min(92vw, 430px) !important;
   }
 }
+
+
+.board-frame {
+  width: min(92vw, 66vh, 560px) !important;
+  height: min(92vw, 66vh, 560px) !important;
+  padding: 8px !important;
+}
+.board {
+  width: 100% !important;
+  height: 100% !important;
+}
+.cell {
+  width: 12.5% !important;
+  height: 12.5% !important;
+}
+.piece {
+  width: 10.8% !important;
+  height: 10.8% !important;
+  margin: 0.85% !important;
+}
