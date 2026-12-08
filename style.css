@@ -148,3 +148,21 @@ button.active-mode { background: #5e4429; border: 1px solid #e2b878; }
     background: #332920; border: 1px solid #8c6d46; white-space: nowrap;
   }
 }
+
+
+@media (max-width: 860px) {
+  body {
+    height: auto !important;
+    min-height: 100dvh !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    justify-content: flex-start !important;
+  }
+  .game-layout {
+    flex: none !important;
+  }
+  .board-frame {
+    width: min(92vw, 430px) !important;
+    height: min(92vw, 430px) !important;
+  }
+}
