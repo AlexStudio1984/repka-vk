@@ -57,12 +57,17 @@
 </div>
 
 <script>const BOARDS = Array.of("ready_boards/board_1.webp", "ready_boards/board_2.webp", "ready_boards/board_3.webp", "ready_boards/board_4.webp", "ready_boards/board_5.webp");</script>
-<script src="https://unpkg.com"></script>
+<script src="vk-bridge.js"></script>
+<script>
+  if (window.vkBridge && typeof window.vkBridge.send === "function") {
+    window.vkBridge.send("VKWebAppInit").catch(function() {});
+  }
+</script>
 <script src="characters.js"></script>
-<script src="sound.js"></script>
+<script src="sound.js?v=6"></script>
 <script src="g1.js"></script>
 <script src="g2.js"></script>
 <script src="g3.js"></script>
-<script src="extras.js"></script>
+<script src="extras.js?v=6"></script>
 </body>
 </html>
