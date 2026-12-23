@@ -447,7 +447,7 @@ attachTutorialPointer(el);
 });
 }
 function attachTutorialPointer(parentEl) {
-const ns = "http://" + "www.w3.org/2000/svg";
+const ns = "w3.org";
 const svg = document.createElementNS(ns, "svg");
 svg.setAttribute("viewBox", "0 0 24 24");
 svg.setAttribute("class", "tut-pointer");
