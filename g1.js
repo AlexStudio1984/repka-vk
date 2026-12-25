@@ -1,181 +1,161 @@
-let tutorialStep = 0;
+let currentBoardIdx = 0, currentSet = 1, gameMode = "story";
+let playerSide = "white";
+const uKey = String.fromCharCode(95);
+let unlockedLevel = parseInt(localStorage.getItem("repka" + uKey + "unlocked") || "0", 10);
+if (isNaN(unlockedLevel)) unlockedLevel = 0;
 
-function setTutorialBannerVisible(visible) {
-  const banner = document.getElementById("tutorialBanner");
-  if (!banner) return;
-  banner.classList.toggle("tut-hidden", !visible);
+let currentCharIdx = 0;
+let pieces = Array.of(), turn = "white", selectedId = null;
+let validMoves = Array.of(), mustContinueId = null, isGameOver = false;
+const boardEl = document.getElementById("board");
+
+const BOARD_LABELS = Array.of("Ткань", "Дерево", "Камень", "Кожа", "Камень");
+const SET_LABELS   = Array.of("", "Кожа", "Ткань", "Пуговицы", "Фарфор", "Дерево");
+
+window.addEventListener("DOMContentLoaded", () => {
+  updateSkinButtons();
+  setTimeout(syncSoundButtonsUI, 50);
+});
+
+function syncSoundButtonsUI() {
+  const m1 = document.getElementById("musicBtn");
+  const m2 = document.getElementById("menuMusicLabel");
+  const s1 = document.getElementById("soundBtn");
+  const s2 = document.getElementById("menuSoundLabel");
+
+  const isMusicOn = (typeof musicEnabled !== "undefined")
+    ? musicEnabled
+    : (typeof isMusicPlaying !== "undefined" ? isMusicPlaying : true);
+  const isSoundOn = (typeof soundEnabled !== "undefined")
+    ? soundEnabled
+    : (typeof isSoundEnabled !== "undefined" ? isSoundEnabled : true);
+
+  if (m1) m1.textContent = isMusicOn ? "Музыка: ВКЛ" : "Музыка: ВЫКЛ";
+  if (m2) m2.textContent = isMusicOn ? "Музыка: ВКЛ" : "Музыка: ВЫКЛ";
+  if (s1) s1.textContent = isSoundOn ? "Звуки: ВКЛ" : "Звуки: ВЫКЛ";
+  if (s2) s2.textContent = isSoundOn ? "Звуки: ВКЛ" : "Звуки: ВЫКЛ";
 }
 
-function initTutorialIfNeeded() {
-  const u = String.fromCharCode(95);
-  const done = localStorage.getItem("repka" + u + "tut" + u + "all") === "1";
-
-  if (!done && gameMode === "story" && currentCharIdx === 0 && playerSide === "white") {
-    tutorialStep = 1;
-    updateTutorialUI();
-  } else {
-    tutorialStep = 0;
-    clearUiTutorialHighlights();
-    setTutorialBannerVisible(false);
-  }
+function handleToggleMusic() {
+  if (typeof toggleMusic === "function") toggleMusic();
+  const m1 = document.getElementById("musicBtn");
+  const m2 = document.getElementById("menuMusicLabel");
+  if (m1 && m2) m2.textContent = m1.textContent;
 }
 
-function setupComboAndKingEtude() {
-  const botSide = (playerSide === "white") ? "black" : "white";
-  boardEl.querySelectorAll(".piece").forEach(e => e.remove());
-  pieces = Array.of();
-  selectedId = null;
-  validMoves = Array.of();
-  mustContinueId = null;
-  turn = playerSide;
-  tutorialStep = 5;
-
-  addPiece(playerSide, 4, 3, "bottom");
-  addPiece(botSide, 3, 2, "top");
-  addPiece(botSide, 1, 2, "top");
-  addPiece(botSide, 3, 6, "top");
-  addPiece(botSide, 0, 7, "top");
-
-  updateTutorialUI();
-  if (typeof updateTurnUI === "function") updateTurnUI();
-  if (typeof renderBoard === "function") renderBoard();
+function handleToggleSound() {
+  if (typeof toggleSound === "function") toggleSound();
+  const s1 = document.getElementById("soundBtn");
+  const s2 = document.getElementById("menuSoundLabel");
+  if (s1 && s2) s2.textContent = s1.textContent;
 }
 
-function replayTutorial() {
-  const u = String.fromCharCode(95);
-  localStorage.removeItem("repka" + u + "tut" + u + "all");
-  playerSide = "white";
-  gameMode = "story";
+function enterGame(mode) {
   if (typeof unlockAudio === "function") {
     unlockAudio();
     if (typeof startBGM === "function") startBGM();
   }
   document.getElementById("screen-menu").classList.remove("active");
   document.getElementById("screen-game").classList.add("active");
-  document.getElementById("freeSelectBar").style.display = "none";
-  startMatch(0);
+  setGameMode(mode);
 }
 
-function resetAllProgress() {
-  const u = String.fromCharCode(95);
-  if (!confirm("Вы уверены, что хотите полностью сбросить прогресс прохождения и снова закрыть персонажей в бестиарии?")) return;
-  unlockedLevel = 0;
-  currentCharIdx = 0;
-  localStorage.setItem("repka" + u + "unlocked", "0");
-  localStorage.removeItem("repka" + u + "tut" + u + "all");
-  alert("Прогресс прохождения сброшен. При следующем запуске игра начнётся с первого этапа.");
-}
-
-function clearUiTutorialHighlights() {
-  document.querySelectorAll(".ui-tut-focus").forEach(el => el.classList.remove("ui-tut-focus"));
-  const nextBtn = document.getElementById("tutorialNextBtn");
-  if (nextBtn) nextBtn.style.display = "none";
-}
-
-function advanceUiTutorialStep() {
-  if (tutorialStep === 10) {
-    tutorialStep = 11;
-    updateTutorialUI();
-    if (typeof renderBoard === "function") renderBoard();
-  } else if (tutorialStep === 11) {
-    finishTutorial(true, true);
-  }
-}
-
-function finishTutorial(showToast = false, restartMatch = true) {
-  const u = String.fromCharCode(95);
-  const wasActive = (tutorialStep > 0);
+function backToMenu() {
+  const hasProgress = (typeof moveHistory !== "undefined" && moveHistory.length > 0) || pieces.length < 24;
+  if (!isGameOver && hasProgress && !confirm("Выйти в главное меню? Текущая партия не будет сохранена.")) return;
   if (typeof stopAllVoice === "function") stopAllVoice();
-  localStorage.setItem("repka" + u + "tut" + u + "all", "1");
-  tutorialStep = 0;
-  clearUiTutorialHighlights();
-
-  if (wasActive && restartMatch && typeof startMatch === "function") {
-    startMatch(currentCharIdx);
+  if (typeof tutorialStep !== "undefined" && tutorialStep > 0 && typeof finishTutorial === "function") {
+    finishTutorial(false, false);
   }
+  document.getElementById("screen-game").classList.remove("active");
+  document.getElementById("screen-menu").classList.add("active");
+}
 
-  const banner = document.getElementById("tutorialBanner");
-  const textEl = document.getElementById("tutorialText");
-  const badgeEl = banner ? banner.querySelector(".tutorial-badge") : null;
+function updateSkinButtons() {
+  const bBtn = document.getElementById("boardSwitchBtn");
+  const sBtn = document.getElementById("setSwitchBtn");
+  const sideBtn = document.getElementById("sideToggleBtn");
+  if (bBtn) bBtn.textContent = "Доска: " + BOARD_LABELS.at(currentBoardIdx % 5);
+  if (sBtn) sBtn.textContent = "Фишки: " + SET_LABELS.at(currentSet);
+  if (sideBtn) sideBtn.textContent = (playerSide === "white") ? "Сторона: Белые" : "Сторона: Черные";
+}
 
-  if (showToast && banner && textEl) {
-    if (badgeEl) badgeEl.textContent = "В бой!";
-    textEl.textContent = "Обучение завершено! Сразитесь с Мышкой-Швеёй в полной партии.";
-    setTutorialBannerVisible(true);
-    setTimeout(() => {
-      if (tutorialStep === 0) {
-        setTutorialBannerVisible(false);
-        if (badgeEl) badgeEl.textContent = "Обучение";
-      }
-    }, 4500);
-  } else {
-    setTutorialBannerVisible(false);
-  }
+function cycleBoardSkin() {
+  if (typeof unlockAudio === "function") unlockAudio();
+  if (!BOARDS.length) return;
+  currentBoardIdx = (currentBoardIdx + 1) % BOARDS.length;
+  boardEl.style.backgroundImage = "url('" + BOARDS.at(currentBoardIdx) + "')";
+  updateSkinButtons();
+  if (typeof SoundFX !== "undefined") SoundFX.select();
+}
+
+function cyclePieceSkin() {
+  if (typeof unlockAudio === "function") unlockAudio();
+  currentSet = (currentSet % 5) + 1;
+  updateSkinButtons();
+  if (typeof SoundFX !== "undefined") SoundFX.select();
   if (typeof renderBoard === "function") renderBoard();
 }
 
-function updateTutorialUI() {
-  const banner = document.getElementById("tutorialBanner");
-  const textEl = document.getElementById("tutorialText");
-  const badgeEl = banner ? banner.querySelector(".tutorial-badge") : null;
-  const nextBtn = document.getElementById("tutorialNextBtn");
-  if (!banner || !textEl) return;
+function confirmRestartMatch() {
+  if (typeof unlockAudio === "function") unlockAudio();
+  const hasProgress = (typeof moveHistory !== "undefined" && moveHistory.length > 0) || pieces.length < 24;
+  if (!isGameOver && hasProgress && !confirm("Начать партию заново? Текущий прогресс в этой игре будет потерян.")) return;
+  if (typeof stopAllVoice === "function") stopAllVoice();
+  startMatch(currentCharIdx);
+}
 
-  clearUiTutorialHighlights();
+function togglePlayerSide() {
+  if (typeof unlockAudio === "function") unlockAudio();
+  if (typeof tutorialStep !== "undefined" && tutorialStep > 0) return;
+  const hasProgress = (typeof moveHistory !== "undefined" && moveHistory.length > 0) || pieces.length < 24;
+  if (!isGameOver && hasProgress && !confirm("Сменить цвет фишек? Текущая партия будет потеряна и начнется заново.")) return;
+  playerSide = (playerSide === "white") ? "black" : "white";
+  updateSkinButtons();
+  startMatch(currentCharIdx);
+}
 
-  if (tutorialStep === 0) {
-    setTutorialBannerVisible(false);
-    return;
+function confirmSwitchChar(idx) {
+  if (typeof unlockAudio === "function") unlockAudio();
+  const hasProgress = (typeof moveHistory !== "undefined" && moveHistory.length > 0) || pieces.length < 24;
+  if (idx !== currentCharIdx && (isGameOver || !hasProgress || confirm("Сменить соперника? Текущая партия будет потеряна."))) {
+    startMatch(idx);
+    renderFreeBarActive();
   }
+}
 
-  setTutorialBannerVisible(true);
+function renderFreeBarActive() {
+  document.querySelectorAll("#freeSelectBar button").forEach((btn, i) => {
+    btn.classList.toggle("active-char", i === currentCharIdx);
+  });
+}
 
-  if (tutorialStep === 1) {
-    if (badgeEl) badgeEl.textContent = "1/5 • Ход";
-    textEl.textContent = "Нажмите на подсвеченную белую шашку, чтобы выбрать её.";
-  } else if (tutorialStep === 2) {
-    if (badgeEl) badgeEl.textContent = "1/5 • Ход";
-    textEl.textContent = "Нажмите на подсвеченную клетку по диагонали, чтобы сделать ход.";
-  } else if (tutorialStep === 3) {
-    if (badgeEl) badgeEl.textContent = "2/5 • Взятие";
-    textEl.textContent = "Враг подставил шашку! Бой обязателен — выберите вашу шашку.";
-  } else if (tutorialStep === 4) {
-    if (badgeEl) badgeEl.textContent = "2/5 • Взятие";
-    textEl.textContent = "Перепрыгните через шашку соперника, чтобы срубить её!";
-  } else if (tutorialStep === 5) {
-    if (badgeEl) badgeEl.textContent = "3/5 • Серия";
-    textEl.textContent = "Серийный удар! Выберите подсвеченную шашку для двойного боя.";
-  } else if (tutorialStep === 6) {
-    if (badgeEl) badgeEl.textContent = "3/5 • Серия";
-    textEl.textContent = "Срубите первую шашку соперника — удар продолжится сам!";
-  } else if (tutorialStep === 7) {
-    if (badgeEl) badgeEl.textContent = "3/5 • Дамка";
-    textEl.textContent = "Срубите вторую шашку и дойдите до края, чтобы стать Дамкой!";
-  } else if (tutorialStep === 8) {
-    if (badgeEl) badgeEl.textContent = "4/5 • Дамка";
-    textEl.textContent = "Вы стали Дамкой! Она ходит и рубит на любое расстояние. Нажмите на неё.";
-  } else if (tutorialStep === 9) {
-    if (badgeEl) badgeEl.textContent = "4/5 • Дамка";
-    textEl.textContent = "Нажмите на дальнюю клетку, чтобы срубить шашку через всю доску!";
-  } else if (tutorialStep === 10 || tutorialStep === 11) {
-    if (nextBtn) {
-      nextBtn.style.display = "inline-block";
-      nextBtn.textContent = (tutorialStep === 10) ? "Далее" : "В бой";
-    }
-    if (tutorialStep === 10) {
-      if (badgeEl) badgeEl.textContent = "5/5 • Вид";
-      textEl.textContent = "Меняйте стиль доски и фишек кнопками сверху.";
-      const bBtn = document.getElementById("boardSwitchBtn");
-      const sBtn = document.getElementById("setSwitchBtn");
-      if (bBtn) bBtn.classList.add("ui-tut-focus");
-      if (sBtn) sBtn.classList.add("ui-tut-focus");
-    } else {
-      if (badgeEl) badgeEl.textContent = "5/5 • Помощь";
-      textEl.textContent = "«Отмена» вернёт ход, «Подсказка» покажет лучший ход (за рекламу).";
-      const uBtn = document.getElementById("undoBtn");
-      const hBtn = document.getElementById("hintBtn");
-      if (uBtn) uBtn.classList.add("ui-tut-focus");
-      if (hBtn) hBtn.classList.add("ui-tut-focus");
-    }
+function setGameMode(mode) {
+  if (typeof unlockAudio === "function") unlockAudio();
+  gameMode = mode;
+  const freeBar = document.getElementById("freeSelectBar");
+  if (mode === "free") {
+    freeBar.style.display = "flex";
+    freeBar.innerHTML = "";
+    CHARACTERS.forEach((c, idx) => {
+      const btn = document.createElement("button");
+      btn.textContent = c.name;
+      btn.onclick = () => confirmSwitchChar(idx);
+      freeBar.appendChild(btn);
+    });
+    startMatch(currentCharIdx);
+    renderFreeBarActive();
+  } else {
+    freeBar.style.display = "none";
+    startMatch(Math.min(unlockedLevel, CHARACTERS.length - 1));
   }
+}
+
+function sayQuote(type) {
+  if (typeof CHARACTERS === "undefined" || !CHARACTERS.at(currentCharIdx)) return;
+  const char = CHARACTERS.at(currentCharIdx);
+  const text = char.quotes[type] || "";
+  document.getElementById("bossSpeech").textContent = "«" + text + "»";
+  const force = (type === "start" || type === "win" || type === "lose");
+  if (typeof playCharacterMP3 === "function") playCharacterMP3(currentCharIdx, type, force);
 }
