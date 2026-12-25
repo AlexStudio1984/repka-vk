@@ -1,5 +1,4 @@
-
-let tutorialStep = 0;
+window.tutorialStep = 0;
 
 function setTutorialBannerVisible(visible) {
   const banner = document.getElementById("tutorialBanner");
