@@ -1,10 +1,5 @@
+
 let tutorialStep = 0;
-// Единое пошаговое обучение на доске (11 шагов):
-// 1-2: Простой ход (5,2 -> 4,3)
-// 3-4: Обязательное взятие (4,3 -> 2,5)
-// 5-7: Двойное взятие подряд и превращение в Дамку (4,3 -> 2,1 -> 0,3)
-// 8-9: Дальний ход и бой Дамкой через всю диагональ (0,3 -> 4,7)
-// 10-11: Обзор кнопок доски/фишек и Отмены/Подсказки -> затем старт полноценной партии против Мышки
 
 function setTutorialBannerVisible(visible) {
   const banner = document.getElementById("tutorialBanner");
@@ -34,13 +29,15 @@ function setupComboAndKingEtude() {
   validMoves = Array.of();
   mustContinueId = null;
   turn = playerSide;
+  tutorialStep = 5;
 
-  addPiece(playerSide, 4, 3, "bottom"); // Ваша шашка
-  addPiece(botSide, 3, 2, "top");       // 1-я жертва -> прыжок на (2, 1)
-  addPiece(botSide, 1, 2, "top");       // 2-я жертва -> прыжок на (0, 3) и превращение в Дамку!
-  addPiece(botSide, 3, 6, "top");       // 3-я жертва -> дальний удар Дамкой с (0, 3) на (4, 7)
-  addPiece(botSide, 0, 7, "top");       // Резервная шашка в углу, чтобы этюд не завершал матч авто-победой!
+  addPiece(playerSide, 4, 3, "bottom");
+  addPiece(botSide, 3, 2, "top");
+  addPiece(botSide, 1, 2, "top");
+  addPiece(botSide, 3, 6, "top");
+  addPiece(botSide, 0, 7, "top");
 
+  updateTutorialUI();
   if (typeof updateTurnUI === "function") updateTurnUI();
   if (typeof renderBoard === "function") renderBoard();
 }
@@ -82,19 +79,19 @@ function advanceUiTutorialStep() {
     updateTutorialUI();
     if (typeof renderBoard === "function") renderBoard();
   } else if (tutorialStep === 11) {
-    finishTutorial(true);
+    finishTutorial(true, true);
   }
 }
 
-function finishTutorial(showToast = false) {
+function finishTutorial(showToast = false, restartMatch = true) {
   const u = String.fromCharCode(95);
   const wasActive = (tutorialStep > 0);
+  if (typeof stopAllVoice === "function") stopAllVoice();
   localStorage.setItem("repka" + u + "tut" + u + "all", "1");
   tutorialStep = 0;
   clearUiTutorialHighlights();
 
-  // Восстанавливаем полную стартовую расстановку 12x12 для начала боя с Мышкой
-  if (wasActive && typeof startMatch === "function") {
+  if (wasActive && restartMatch && typeof startMatch === "function") {
     startMatch(currentCharIdx);
   }
 
@@ -104,7 +101,7 @@ function finishTutorial(showToast = false) {
 
   if (showToast && banner && textEl) {
     if (badgeEl) badgeEl.textContent = "В бой!";
-    textEl.textContent = "Обучение завершено! Теперь сразитесь с Мышкой-Швеёй в полноценной партии.";
+    textEl.textContent = "Обучение завершено! Сразитесь с Мышкой-Швеёй в полной партии.";
     setTutorialBannerVisible(true);
     setTimeout(() => {
       if (tutorialStep === 0) {
@@ -147,35 +144,35 @@ function updateTutorialUI() {
     if (badgeEl) badgeEl.textContent = "2/5 • Взятие";
     textEl.textContent = "Перепрыгните через шашку соперника, чтобы срубить её!";
   } else if (tutorialStep === 5) {
-    if (badgeEl) badgeEl.textContent = "3/5 • Серия и Дамка";
-    textEl.textContent = "Серийный удар! Выберите подсвеченную шашку, чтобы срубить двух врагов подряд.";
+    if (badgeEl) badgeEl.textContent = "3/5 • Серия";
+    textEl.textContent = "Серийный удар! Выберите подсвеченную шашку для двойного боя.";
   } else if (tutorialStep === 6) {
-    if (badgeEl) badgeEl.textContent = "3/5 • Серия и Дамка";
-    textEl.textContent = "Срубите первую шашку соперника — удар продолжится автоматически!";
+    if (badgeEl) badgeEl.textContent = "3/5 • Серия";
+    textEl.textContent = "Срубите первую шашку соперника — удар продолжится сам!";
   } else if (tutorialStep === 7) {
-    if (badgeEl) badgeEl.textContent = "3/5 • Серия и Дамка";
-    textEl.textContent = "Срубите вторую шашку подряд и дойдите до края доски, чтобы стать Дамкой!";
+    if (badgeEl) badgeEl.textContent = "3/5 • Дамка";
+    textEl.textContent = "Срубите вторую шашку и дойдите до края, чтобы стать Дамкой!";
   } else if (tutorialStep === 8) {
-    if (badgeEl) badgeEl.textContent = "4/5 • Бой Дамкой";
-    textEl.textContent = "Вы стали Дамкой! Дамка ходит и рубит на любое расстояние по диагонали. Нажмите на неё.";
+    if (badgeEl) badgeEl.textContent = "4/5 • Дамка";
+    textEl.textContent = "Вы стали Дамкой! Она ходит и рубит на любое расстояние. Нажмите на неё.";
   } else if (tutorialStep === 9) {
-    if (badgeEl) badgeEl.textContent = "4/5 • Бой Дамкой";
-    textEl.textContent = "Нажмите на дальнюю подсвеченную клетку, чтобы срубить шашку через всю доску!";
+    if (badgeEl) badgeEl.textContent = "4/5 • Дамка";
+    textEl.textContent = "Нажмите на дальнюю клетку, чтобы срубить шашку через всю доску!";
   } else if (tutorialStep === 10 || tutorialStep === 11) {
     if (nextBtn) {
       nextBtn.style.display = "inline-block";
-      nextBtn.textContent = (tutorialStep === 10) ? "Далее" : "Начать партию";
+      nextBtn.textContent = (tutorialStep === 10) ? "Далее" : "В бой";
     }
     if (tutorialStep === 10) {
-      if (badgeEl) badgeEl.textContent = "5/5 • Оформление";
-      textEl.textContent = "Вы можете в любой момент сменить вид доски и набор кукольных фишек кнопками сверху.";
+      if (badgeEl) badgeEl.textContent = "5/5 • Вид";
+      textEl.textContent = "Меняйте стиль доски и фишек кнопками сверху.";
       const bBtn = document.getElementById("boardSwitchBtn");
       const sBtn = document.getElementById("setSwitchBtn");
       if (bBtn) bBtn.classList.add("ui-tut-focus");
       if (sBtn) sBtn.classList.add("ui-tut-focus");
     } else {
       if (badgeEl) badgeEl.textContent = "5/5 • Помощь";
-      textEl.textContent = "Если ошиблись или нужен лучший ход — используйте «Отмену» или «Подсказку» (за просмотр рекламы).";
+      textEl.textContent = "«Отмена» вернёт ход, «Подсказка» покажет лучший ход (за рекламу).";
       const uBtn = document.getElementById("undoBtn");
       const hBtn = document.getElementById("hintBtn");
       if (uBtn) uBtn.classList.add("ui-tut-focus");
@@ -183,7 +180,6 @@ function updateTutorialUI() {
     }
   }
 }
-
 function getPieceAt(state, r, c) {
   return state.find(p => p.r === r && p.c === c);
 }
@@ -249,84 +245,84 @@ function onSquareClick(r, c) {
     unlockAudio();
     if (typeof startBGM === "function") startBGM();
   }
-if (isGameOver || turn !== playerSide) return;
-if (tutorialStep === 10 || tutorialStep === 11) return;
-if (tutorialStep === 1 && !(r === 5 && c === 2)) return;
-if (tutorialStep === 2 && !(r === 4 && c === 3)) return;
-if (tutorialStep === 3 && !(r === 4 && c === 3)) return;
-if (tutorialStep === 4 && !(r === 2 && c === 5)) return;
-if (tutorialStep === 5 && !(r === 4 && c === 3)) return;
-if (tutorialStep === 6 && !(r === 2 && c === 1)) return;
-if (tutorialStep === 7 && !(r === 0 && c === 3)) return;
-if (tutorialStep === 8 && !(r === 0 && c === 3)) return;
-if (tutorialStep === 9 && !(r === 4 && c === 7)) return;
-const clickedPiece = getPieceAt(pieces, r, c);
-if (clickedPiece && clickedPiece.color === playerSide) {
-if (mustContinueId && clickedPiece.id !== mustContinueId) return;
-selectedId = clickedPiece.id;
-validMoves = getAllLegalMoves(pieces, playerSide, mustContinueId).filter(m => m.pieceId === clickedPiece.id);
-if (tutorialStep === 1) {
-validMoves = validMoves.filter(m => m.r === 4 && m.c === 3);
-tutorialStep = 2;
-updateTutorialUI();
-} else if (tutorialStep === 3) {
-validMoves = validMoves.filter(m => m.r === 2 && m.c === 5);
-tutorialStep = 4;
-updateTutorialUI();
-} else if (tutorialStep === 5) {
-validMoves = validMoves.filter(m => m.r === 2 && m.c === 1);
-tutorialStep = 6;
-updateTutorialUI();
-} else if (tutorialStep === 8) {
-validMoves = validMoves.filter(m => m.r === 4 && m.c === 7);
-tutorialStep = 9;
-updateTutorialUI();
-}
-if (typeof SoundFX !== "undefined") SoundFX.select();
-renderBoard();
-return;
-}
-if (!clickedPiece && selectedId) {
-const move = validMoves.find(m => m.r === r && m.c === c);
-if (move) {
-if (tutorialStep === 2) {
-tutorialStep = 3;
-updateTutorialUI();
-executeMove(move);
-} else if (tutorialStep === 4) {
-executeMove(move);
-turn = playerSide;
-setTimeout(() => {
-setupComboAndKingEtude();
-tutorialStep = 5;
-updateTutorialUI();
-}, 550);
-} else if (tutorialStep === 6) {
-tutorialStep = 7;
-updateTutorialUI();
-executeMove(move);
-} else if (tutorialStep === 7) {
-executeMove(move);
-turn = playerSide;
-selectedId = null;
-validMoves = Array.of();
-tutorialStep = 8;
-updateTutorialUI();
-updateTurnUI();
-renderBoard();
-} else if (tutorialStep === 9) {
-// Ставим шаг 10 ДО executeMove, чтобы checkEndGame не засчитал победу и включился обзор кнопок!
-tutorialStep = 10;
-executeMove(move);
-turn = playerSide;
-selectedId = null;
-validMoves = Array.of();
-updateTutorialUI();
-updateTurnUI();
-renderBoard();
-} else {
-executeMove(move);
-}
-}
-}
+  if (isGameOver || turn !== playerSide) return;
+  if (tutorialStep === 10 || tutorialStep === 11) return;
+  if (tutorialStep === 1 && !(r === 5 && c === 2)) return;
+  if (tutorialStep === 2 && !(r === 4 && c === 3)) return;
+  if (tutorialStep === 3 && !(r === 4 && c === 3)) return;
+  if (tutorialStep === 4 && !(r === 2 && c === 5)) return;
+  if (tutorialStep === 5 && !(r === 4 && c === 3)) return;
+  if (tutorialStep === 6 && !(r === 2 && c === 1)) return;
+  if (tutorialStep === 7 && !(r === 0 && c === 3)) return;
+  if (tutorialStep === 8 && !(r === 0 && c === 3)) return;
+  if (tutorialStep === 9 && !(r === 4 && c === 7)) return;
+
+  const clickedPiece = getPieceAt(pieces, r, c);
+  if (clickedPiece && clickedPiece.color === playerSide) {
+    if (mustContinueId && clickedPiece.id !== mustContinueId) return;
+    selectedId = clickedPiece.id;
+    validMoves = getAllLegalMoves(pieces, playerSide, mustContinueId).filter(m => m.pieceId === clickedPiece.id);
+    if (tutorialStep === 1) {
+      validMoves = validMoves.filter(m => m.r === 4 && m.c === 3);
+      tutorialStep = 2;
+      updateTutorialUI();
+    } else if (tutorialStep === 3) {
+      validMoves = validMoves.filter(m => m.r === 2 && m.c === 5);
+      tutorialStep = 4;
+      updateTutorialUI();
+    } else if (tutorialStep === 5) {
+      validMoves = validMoves.filter(m => m.r === 2 && m.c === 1);
+      tutorialStep = 6;
+      updateTutorialUI();
+    } else if (tutorialStep === 8) {
+      validMoves = validMoves.filter(m => m.r === 4 && m.c === 7);
+      tutorialStep = 9;
+      updateTutorialUI();
+    }
+    if (typeof SoundFX !== "undefined") SoundFX.select();
+    renderBoard();
+    return;
+  }
+
+  if (!clickedPiece && selectedId) {
+    const move = validMoves.find(m => m.r === r && m.c === c);
+    if (move) {
+      if (tutorialStep === 2) {
+        tutorialStep = 3;
+        updateTutorialUI();
+        executeMove(move);
+      } else if (tutorialStep === 4) {
+        tutorialStep = 5;
+        executeMove(move);
+        turn = playerSide;
+        setTimeout(() => {
+          setupComboAndKingEtude();
+        }, 420);
+      } else if (tutorialStep === 6) {
+        tutorialStep = 7;
+        updateTutorialUI();
+        executeMove(move);
+      } else if (tutorialStep === 7) {
+        executeMove(move);
+        turn = playerSide;
+        selectedId = null;
+        validMoves = Array.of();
+        tutorialStep = 8;
+        updateTutorialUI();
+        updateTurnUI();
+        renderBoard();
+      } else if (tutorialStep === 9) {
+        tutorialStep = 10;
+        executeMove(move);
+        turn = playerSide;
+        selectedId = null;
+        validMoves = Array.of();
+        updateTutorialUI();
+        updateTurnUI();
+        renderBoard();
+      } else {
+        executeMove(move);
+      }
+    }
+  }
 }
