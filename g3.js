@@ -411,8 +411,8 @@ function renderBoard() {
     if (!el) return;
     const sel = (p.id === selectedId);
     const suf = p.isKing
-      ? (sel ? (u + "king" + u + "selected.png") : (u + "king.png"))
-      : (sel ? (u + "selected.png") : (u + "normal.png"));
+      ? (sel ? (u + "king" + u + "selected.webp") : (u + "king.webp"))
+      : (sel ? (u + "selected.webp") : (u + "normal.webp"));
     el.style.left = (p.c * 12.5) + "%";
     el.style.top = (p.r * 12.5) + "%";
     el.style.backgroundImage = "url('sorted" + u + "fishki/" + p.color + "/set" + u + currentSet + suf + "')";
